@@ -1,0 +1,54 @@
+# Step 2. Move to a free Gmail
+
+**Human:** open a new free Gmail account, only for the business. Turn on two-step verification and add a recovery phone, because nobody can reset this account. The Gmail app can switch between it and a personal account.
+
+The domain must use Cloudflare DNS. If it does not, the human first [adds it to Cloudflare](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/). Compare every DNS record before the nameservers change.
+
+There are three parts. Sending comes first, because it is the least certain. Receiving can wait for another day.
+
+## Sending
+
+1. Save all DNS records of the domain in `MIGRATION.md`.
+2. If there is no record named `_dmarc`, add a TXT record `_dmarc` with the value `v=DMARC1; p=none;`. Otherwise Cloudflare adds a strict one, and other services that send from the domain, such as Google or an invoice tool, can be rejected.
+3. **Human:** in Cloudflare, get the plan Workers Paid ($5 a month), add the domain under **Email Service > Email Sending**, and create an API token with only **Email Sending: Edit**.
+4. **Human:** in the new Gmail, open **Settings > Accounts and Import > Send mail as** and add every business address that sends answers. Server `smtp.mx.cloudflare.net`, port `465`, SSL. The username is the word `api_token` itself, the password is the token. Gmail sends a code to each address.
+5. **Human:** make the main address the default, and choose **Reply from the same address the message was sent to**.
+
+**Test:** send an email to another account. It must come from the business address and must not land in spam.
+
+If Gmail refuses the Cloudflare server, stop here and tell the human. Nobody has tested this pair for this guide yet. Step 1 keeps working. Cloudflare [does not allow marketing email](https://developers.cloudflare.com/email-service/reference/faq/).
+
+## Claude
+
+The new Gmail starts empty, so Claude cannot see older conversations there. If it needs them, copy the old email first with [GYB](https://github.com/GAM-team/got-your-back/wiki).
+
+Do these in one go. All are for the **human**:
+1. In the new Gmail, create the label `Claude-Done`. Open https://script.google.com and check at the top right that it shows the **new** account. Make the script as in step 1, but do not run it and add no timer yet. Copy `CLAUDE_URL` and `CLAUDE_TOKEN` from the **Script properties** of the business script.
+2. In the business Gmail, [forward a copy](https://support.google.com/mail/answer/10957) of all email to the new one. When the first forwarded email arrives, add the label to everything in the new inbox. The business account still answers those.
+3. Delete the timer in the business Gmail. Wait until no email chat is running at https://claude.ai/code. Then disconnect the business Gmail in Claude and connect the new one. Check that Gmail is still on in the task.
+4. In the new Gmail, run `check` once to allow the access, then add the timer.
+
+**Test:** write to a business address from another account. The draft must appear in the new Gmail and come from the business address.
+
+From now on the human works in the new Gmail. An email that arrived during the move can have a draft in both accounts. Send only one.
+
+## Receiving
+
+1. **Human:** in Cloudflare, under **Email Service > Email Routing > Destination addresses**, add the new Gmail and confirm it.
+2. If the domain has a record named `_mta-sts`, first follow [Cloudflare's note about it](https://developers.cloudflare.com/email-service/configuration/domains/#move-to-email-routing-from-another-provider).
+
+Do the switch in one go at a quiet hour, together with the human. In between, email can be delayed or bounce:
+1. Delete the Google `MX` records.
+2. Turn on Email Routing. Cloudflare adds its own `MX` records.
+3. At once, set the **catch-all** rule to send everything to the new Gmail. An address without a rule bounces for good.
+4. Keep exactly one SPF record. Add `include:_spf.mx.cloudflare.net` to it and leave everything else in it.
+
+**Test:** from another account, write to every business address. Each email must arrive in the new Gmail and get a draft.
+
+For the first weeks, the human looks in the spam folder every day and marks good email as **Not spam**. Leave the business account and its forwarding on for 30 days, because some senders use the old route for a while.
+
+## Undo
+
+**Receiving, in this order:** unlock the Cloudflare mail records and add the saved Google `MX` records next to them. Remove the Cloudflare `MX` records. Wait 30 minutes. Only then turn off Email Routing, and check that the SPF record is still there. In another order, email bounces.
+
+**Claude, after receiving is undone:** in the business Gmail, first label everything from `in:inbox newer_than:5d` as `Claude-Done`, or Claude answers it a second time. Then delete the timer in the new Gmail and wait until no email chat is running. Connect the business Gmail in Claude again, add the timer there and stop the forwarding.
