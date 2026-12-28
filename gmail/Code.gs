@@ -4,7 +4,7 @@ const LABEL = "Claude-Done"; // Means: nothing more to do. Claude adds it, or th
 const WAIT = [15, 60, 360]; // Minutes to wait for the label after the first, second and third start.
 const MINUTE = 60 * 1000;
 
-// A timer runs this every minute.
+// Runs when Cloudflare rings, and on a timer.
 function check() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return 0;
@@ -93,7 +93,7 @@ function tellOwner(threadId) {
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Claude did not handle an email", `Please answer this one yourself:\nhttps://mail.google.com/mail/#all/${threadId}`);
 }
 
-// Optional, see faster.md in the skill: Cloudflare rings this bell when an email is on its way.
+// Cloudflare rings this bell when an email is on its way.
 function doPost() {
   for (let i = 0; i < 4 && !check(); i++) Utilities.sleep(2500);
   return ContentService.createTextOutput("ok");

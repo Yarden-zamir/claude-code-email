@@ -34,16 +34,24 @@ From now on the human works in the new Gmail. An email that arrived during the m
 
 ## Receiving
 
+From here on, Cloudflare gets every email first. It delivers the email to Gmail and rings the script, so Claude starts within seconds.
+
 1. **Human:** in Cloudflare, under **Email Service > Email Routing > Destination addresses**, add the new Gmail and confirm it.
-2. If the domain has a record named `_mta-sts`, first follow [Cloudflare's note about it](https://developers.cloudflare.com/email-service/configuration/domains/#move-to-email-routing-from-another-provider).
+2. **Human:** in the script of the new Gmail, click **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**. Keep the URL private. Whoever knows it can only make the script look for new email.
+3. Deploy the Worker in `cloudflare/`. **Human:** add two secrets to it: `FORWARD_TO` (the new Gmail) and `SCRIPT_URL` (the URL). Check that both are there before the switch, because the Worker delivers the email.
+4. If the domain has a record named `_mta-sts`, first follow [Cloudflare's note about it](https://developers.cloudflare.com/email-service/configuration/domains/#move-to-email-routing-from-another-provider).
 
 Do the switch in one go at a quiet hour, together with the human. In between, email can be delayed or bounce:
 1. Delete the Google `MX` records.
 2. Turn on Email Routing. Cloudflare adds its own `MX` records.
-3. At once, set the **catch-all** rule to send everything to the new Gmail. An address without a rule bounces for good.
+3. At once, set the **catch-all** rule to send everything to the Worker `mail`. An address without a rule bounces for good.
 4. Keep exactly one SPF record. Add `include:_spf.mx.cloudflare.net` to it and leave everything else in it.
 
-**Test:** from another account, write to every business address. Each email must arrive in the new Gmail and get a draft.
+**Test:** from another account, write to every business address. Each email must arrive in the new Gmail, and its chat must start within seconds.
+- If email does not arrive, point the catch-all rule straight at the new Gmail. Then repair the Worker.
+- If it arrives but the chat waits for the timer, look in the logs of the Worker.
+
+When the test works, the **human** sets the timer of the script to every 5 minutes. It no longer finds new email. It only starts Claude again when a chat failed.
 
 For the first weeks, the human looks in the spam folder every day and marks good email as **Not spam**. Leave the business account and its forwarding on for 30 days, because some senders use the old route for a while.
 

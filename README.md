@@ -3,14 +3,15 @@
 Claude Code answers your business email, on your Claude subscription. It needs no server and no API key.
 
 ```
-Email arrives in Gmail
-  → a small script in Gmail starts a fresh Claude Code chat for it
+Email arrives at your address
+  → Cloudflare delivers it to Gmail and rings a small script there
+  → the script starts a fresh Claude Code chat for this email
   → Claude writes a draft and adds the label Claude-Done
   → the chat archives itself, and stays in your list only if it needs you
   → you check the draft and press Send
 ```
 
-Each email gets its own chat, so customers never mix. The script looks once a minute. If the label is missing after 15 minutes, it starts Claude again, and once more an hour later. If that does not help, it emails you.
+Each email gets its own chat, so customers never mix. Claude starts within seconds. If the label is missing after 15 minutes, the script starts Claude again, and once more an hour later. If that does not help, it emails you.
 
 ## Use it
 
@@ -18,7 +19,7 @@ Give your agent the address of this repository and say:
 
 > Read `.claude/skills/move-email-agent/SKILL.md` in this repository and start with step 1.
 
-The skill moves an existing email agent here in three steps: Claude Code answers, move to a free Gmail, close the old accounts. For a new setup, do only step 1.
+The skill moves an existing email agent here in three steps: Claude Code answers, move to a free Gmail, close the old accounts. While Google still receives your email, in step 1, the script looks once a minute instead.
 
 ## What is here
 
@@ -27,15 +28,15 @@ The skill moves an existing email agent here in three steps: Claude Code answers
 | [`.claude/skills/move-email-agent`](.claude/skills/move-email-agent/SKILL.md) | The steps for your agent, with every click for you |
 | [`gmail/Code.gs`](gmail/Code.gs) | The script in Gmail. It finds email without the label and starts Claude |
 | [`mail-agent`](mail-agent) | The files for your own **private** repository: what Claude knows, what it must not do, and the prompt |
-| [`cloudflare`](cloudflare) | Optional. Claude starts within seconds, not within a minute |
+| [`cloudflare`](cloudflare) | Receives the email, delivers it to Gmail and rings the script |
 
-The parts share only the label `Claude-Done`. You can replace one without touching the others.
+The label `Claude-Done` holds the state, so a missed ring or a failed chat loses no email.
 
 ## What is tested
 
 - **The script:** `npm test` runs it against a pretend Gmail. It has not run in a real Gmail account yet.
 - **On a real Claude account, December 2026:** a chat that archives itself, a chat that finds Gmail through the connector, and the block on sending email.
-- **Not tested:** a real draft from start to end, and Gmail sending through Cloudflare. The skill tests both before you depend on them.
+- **Not tested:** a real draft from start to end, the ring from Cloudflare to the script, and Gmail sending through Cloudflare. The skill tests each one before you depend on them.
 
 ## Good to know
 

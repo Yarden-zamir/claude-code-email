@@ -11,7 +11,7 @@ description: Move an email agent from a server with a Claude API key to Claude C
 | [2. Move to a free Gmail](step-2.md) | The business address works without Google Workspace | Google for business email |
 | [3. Close the old accounts](step-3.md) | One bill less | Google Workspace |
 
-Each step is useful alone. Steps 1 and 2 can be undone. Step 3 cannot. [Start within seconds](faster.md) is optional, after step 2.
+Each step is useful alone. Steps 1 and 2 can be undone. Step 3 cannot.
 
 ## Rules
 
@@ -24,6 +24,6 @@ Each step is useful alone. Steps 1 and 2 can be undone. Step 3 cannot. [Start wi
 
 ## How the parts work together
 
-The Gmail script looks for inbox email without the label `Claude-Done` and starts one Claude Code task run per email. Claude writes a draft, adds the label and archives its chat. The label means "nothing more to do". The script adds it itself to newsletters, automatic email and email that someone already answered.
+The Gmail script looks for inbox email without the label `Claude-Done` and starts one Claude Code task run per email. In step 1 it looks once a minute, because Google still receives the email. After step 2, Cloudflare receives it and rings the script for each email. Claude writes a draft, adds the label and archives its chat. The label means "nothing more to do". The script adds it itself to newsletters, automatic email and email that someone already answered.
 
 So a missing label starts Claude, and a wrong label hides an email. Before a timer starts on an account, label the email that is already there.
