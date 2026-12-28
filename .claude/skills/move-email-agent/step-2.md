@@ -51,7 +51,7 @@ Do the switch in one go at a quiet hour, together with the human. In between, em
 - If email does not arrive, point the catch-all rule straight at the new Gmail. Then repair the Worker.
 - If it arrives but the chat waits for the timer, look in the logs of the Worker.
 
-When the test works, the **human** sets the timer of the script to every 5 minutes. It no longer finds new email. It only starts Claude again when a chat failed.
+When the test works, the **human** sets the timer of the script to every 5 minutes. It is now only the safety net, for a missed ring or a chat that failed.
 
 For the first weeks, the human looks in the spam folder every day and marks good email as **Not spam**. Leave the business account and its forwarding on for 30 days, because some senders use the old route for a while.
 
