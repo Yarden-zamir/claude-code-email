@@ -11,7 +11,26 @@ Email arrives at your address
   → you check the draft and press Send
 ```
 
-Each email gets its own chat, so customers never mix. Claude starts within seconds. If the label is missing after 15 minutes, the script starts Claude again, and once more an hour later. If that does not help, it emails you.
+Each email gets its own chat, so customers never mix.
+
+## What starts Claude
+
+It depends on who receives your email, because only the receiver knows at once that an email arrived.
+
+| | Who receives the email | What starts Claude | How fast |
+|---|---|---|---|
+| Step 1 | Google | The script looks for new email once a minute | About a minute |
+| From step 2 on | Cloudflare | Cloudflare rings the script for each email | Seconds |
+
+**Why not Cloudflare from the start?** You would have to move your email before you gain anything. Step 1 leaves your email where it is, and already replaces the server and the API key.
+
+**Why is there still a timer after step 2?** Cloudflare knows that an email arrived, but not whether Claude finished the draft. So the script looks every 5 minutes for email without the label `Claude-Done`. This catches a lost ring and a chat that failed:
+
+1. No label after 15 minutes: the script starts Claude again.
+2. Still no label an hour later: it starts Claude a third time.
+3. Still no label after 6 more hours: it emails you.
+
+The timer is plain code. It starts Claude only when an email needs it, so looking costs nothing from your Claude plan.
 
 ## Use it
 
@@ -19,7 +38,7 @@ Give your agent the address of this repository and say:
 
 > Read `.claude/skills/move-email-agent/SKILL.md` in this repository and start with step 1.
 
-The skill moves an existing email agent here in three steps: Claude Code answers, move to a free Gmail, close the old accounts. While Google still receives your email, in step 1, the script looks once a minute instead.
+The skill moves an existing email agent here in three steps: Claude Code answers, move to a free Gmail, close the old accounts.
 
 ## What is here
 

@@ -30,7 +30,7 @@ Paths start at the root of the repository `claude-code-email`.
 4. Next to **Services**, click **+** and add **Gmail API**.
 5. In **Project Settings > Script properties**, add `CLAUDE_URL` and `CLAUDE_TOKEN` from the task.
 6. Run `check` once and allow the access. Google warns that it has not verified the app. The app is this script: click **Advanced**, then **Go to** the name of the project.
-7. Add the timer: under **Triggers**, add one for `check`, time-driven, every minute.
+7. Add the timer: under **Triggers**, add one for `check`, time-driven, every minute. Google still receives the email, so nothing can tell the script about it yet. Step 2 changes that.
 
 ## Test
 
