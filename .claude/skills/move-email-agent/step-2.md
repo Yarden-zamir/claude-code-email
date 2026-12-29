@@ -14,7 +14,9 @@ Gmail can send as the business address through its own mail server, for free.
 2. Read the record `_dmarc`. If it says `p=quarantine` or `p=reject`, use [the paid way](#the-paid-way), because Gmail does not sign these emails for the domain. If it says `p=none` or does not exist, go on.
 3. **Human:** in the new Google account, make an [app password](https://support.google.com/accounts/answer/185833). It opens the whole mailbox, so use it only in the next step.
 4. **Human:** in the new Gmail, open **Settings > Accounts and Import > Send mail as** and add every business address that sends answers. Server `smtp.gmail.com`, port `587`, TLS. The username is the new Gmail address, the password is the app password. Gmail sends a code to each address.
-5. **Human:** make the main address the default, and choose **Reply from the same address the message was sent to**.
+5. **Human:** make the main address the default, and choose **Reply from the same address the message was sent to**. At the end it looks like this:
+
+   <img src="images/gmail-send-as.png" width="640" alt="Send mail as, with two business addresses that send through smtp.gmail.com, and the reply setting">
 
 **Test:** send an email to a Gmail account and to an Outlook account. Both must show the business address, and neither may land in spam. If one does, use the paid way.
 
@@ -48,8 +50,14 @@ From now on the human works in the new Gmail. An email that arrived during the m
 From here on, Cloudflare gets every email first. It delivers the email to Gmail and rings the script, so Claude starts within seconds.
 
 1. **Human:** in Cloudflare, under **Email Service > Email Routing > Destination addresses**, add the new Gmail and confirm it.
+
+   <img src="images/cloudflare-destination.png" width="640" alt="Destination addresses, with the new Gmail verified">
 2. **Human:** in the script of the new Gmail, click **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**. Keep the URL private. Whoever knows it can only make the script look for new email.
-3. Deploy the Worker in `cloudflare/`. **Human:** add two secrets to it: `FORWARD_TO` (the new Gmail) and `SCRIPT_URL` (the URL). Check that both are there before the switch, because the Worker delivers the email.
+
+   <img src="images/script-web-app.png" width="520" alt="New deployment as a web app, Execute as Me, access Anyone">
+3. Deploy the Worker in `cloudflare/`. **Human:** add two secrets to it: `FORWARD_TO` (the new Gmail) and `SCRIPT_URL` (the URL). They are under **Settings > Variables and secrets > Add variable**. Tick **Secret** for both. Check that both are there before the switch, because the Worker delivers the email.
+
+   <img src="images/worker-secrets.png" width="440" alt="FORWARD_TO and SCRIPT_URL, both with Secret ticked">
 4. If the domain has a record named `_mta-sts`, first follow [Cloudflare's note about it](https://developers.cloudflare.com/email-service/configuration/domains/#move-to-email-routing-from-another-provider).
 
 Do the switch in one go at a quiet hour, together with the human. In between, email can be delayed or bounce:
