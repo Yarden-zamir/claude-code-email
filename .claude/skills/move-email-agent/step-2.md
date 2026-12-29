@@ -8,15 +8,26 @@ There are three parts. Sending comes first, because it is the least certain. Rec
 
 ## Sending
 
+Gmail can send as the business address through its own mail server, for free.
+
 1. Save all DNS records of the domain in `MIGRATION.md`.
-2. If there is no record named `_dmarc`, add a TXT record `_dmarc` with the value `v=DMARC1; p=none;`. Otherwise Cloudflare adds a strict one, and other services that send from the domain, such as Google or an invoice tool, can be rejected.
-3. **Human:** in Cloudflare, get the plan Workers Paid ($5 a month), add the domain under **Email Service > Email Sending**, and create an API token with only **Email Sending: Edit**.
-4. **Human:** in the new Gmail, open **Settings > Accounts and Import > Send mail as** and add every business address that sends answers. Server `smtp.mx.cloudflare.net`, port `465`, SSL. The username is the word `api_token` itself, the password is the token. Gmail sends a code to each address.
+2. Read the record `_dmarc`. If it says `p=quarantine` or `p=reject`, use [the paid way](#the-paid-way), because Gmail does not sign these emails for the domain. If it says `p=none` or does not exist, go on.
+3. **Human:** in the new Google account, make an [app password](https://support.google.com/accounts/answer/185833). It opens the whole mailbox, so use it only in the next step.
+4. **Human:** in the new Gmail, open **Settings > Accounts and Import > Send mail as** and add every business address that sends answers. Server `smtp.gmail.com`, port `587`, TLS. The username is the new Gmail address, the password is the app password. Gmail sends a code to each address.
 5. **Human:** make the main address the default, and choose **Reply from the same address the message was sent to**.
 
-**Test:** send an email to another account. It must come from the business address and must not land in spam.
+**Test:** send an email to a Gmail account and to an Outlook account. Both must show the business address, and neither may land in spam. If one does, use the paid way.
 
-If Gmail refuses the Cloudflare server, stop here and tell the human. Nobody has tested this pair for this guide yet. Step 1 keeps working. Cloudflare [does not allow marketing email](https://developers.cloudflare.com/email-service/reference/faq/).
+### The paid way
+
+Cloudflare signs the emails for the domain. It costs $5 a month for the whole Cloudflare account. Nobody has tested it with Gmail for this guide yet.
+
+1. If there is no record named `_dmarc`, add a TXT record `_dmarc` with the value `v=DMARC1; p=none;`. Otherwise Cloudflare adds a strict one, and other services that send from the domain can be rejected.
+2. **Human:** in Cloudflare, get the plan Workers Paid, add the domain under **Email Service > Email Sending**, and create an API token with only **Email Sending: Edit**.
+3. **Human:** under **Send mail as**, use the server `smtp.mx.cloudflare.net`, port `465`, SSL. The username is the word `api_token` itself, the password is the token.
+4. Test again as above. Cloudflare [does not allow marketing email](https://developers.cloudflare.com/email-service/reference/faq/).
+
+If both ways fail, stop here and tell the human. Step 1 keeps working.
 
 ## Claude
 
@@ -45,7 +56,7 @@ Do the switch in one go at a quiet hour, together with the human. In between, em
 1. Delete the Google `MX` records.
 2. Turn on Email Routing. Cloudflare adds its own `MX` records.
 3. At once, set the **catch-all** rule to send everything to the Worker `mail`. An address without a rule bounces for good.
-4. Keep exactly one SPF record. Add `include:_spf.mx.cloudflare.net` to it and leave everything else in it. ⏳ **Until step 3:** the entry `include:_spf.google.com` stays too.
+4. Keep exactly one SPF record. Add `include:_spf.mx.cloudflare.net` to it and leave everything else in it. The entry `include:_spf.google.com` stays, because Gmail still sends.
 
 **Test:** from another account, write to every business address. Each email must arrive in the new Gmail, and its chat must start within seconds.
 - If email does not arrive, point the catch-all rule straight at the new Gmail. Then repair the Worker.

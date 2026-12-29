@@ -55,7 +55,7 @@ The label `Claude-Done` holds the state, so a missed ring or a failed chat loses
 
 - **The script:** `npm test` runs it against a pretend Gmail. It has not run in a real Gmail account yet.
 - **On a real Claude account, December 2026:** a chat that archives itself, a chat that finds Gmail through the connector, and the block on sending email.
-- **Not tested:** a real draft from start to end, the ring from Cloudflare to the script, and Gmail sending through Cloudflare. The skill tests each one before you depend on them.
+- **Not tested:** a real draft from start to end, the ring from Cloudflare to the script, and sending from the new Gmail as the business address. The skill tests each one before you depend on them.
 
 ## Good to know
 
