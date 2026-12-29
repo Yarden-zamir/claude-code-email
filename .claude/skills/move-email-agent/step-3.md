@@ -13,8 +13,10 @@ Show the human a list of what is saved and what is not. Go on only after a yes.
 
 ## Then close, in this order
 
-1. **Human:** delete the Google Cloud projects and close the billing account.
-2. **Human:** cancel Google Workspace. Read [what each choice does to the data](https://knowledge.workspace.google.com/admin/billing/cancel-google-workspace) first.
+This also removes what is left of the work marked ⏳.
+
+1. **Human:** delete the Google Cloud projects, with the old agent in them, and close the billing account. If GYB was used, delete its project too. It can belong to another Google account.
+2. **Human:** cancel Google Workspace. Read [what each choice does to the data](https://knowledge.workspace.google.com/admin/billing/cancel-google-workspace) first. The forwarding and the old script stop with it.
 3. Remove only `include:_spf.google.com` from the SPF record.
 4. **Human:** delete the Claude API key and turn off automatic top-up.
 

@@ -38,7 +38,7 @@ Give your agent the address of this repository and say:
 
 > Read `.claude/skills/move-email-agent/SKILL.md` in this repository and start with step 1.
 
-The skill moves an existing email agent here in three steps: Claude Code answers, move to a free Gmail, close the old accounts.
+The skill moves an existing email agent here in three steps: Claude Code answers, move to a free Gmail, close the old accounts. Some work in steps 1 and 2 is temporary. The steps mark it with ⏳ and say when it ends.
 
 ## What is here
 

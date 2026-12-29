@@ -20,13 +20,13 @@ If Gmail refuses the Cloudflare server, stop here and tell the human. Nobody has
 
 ## Claude
 
-The new Gmail starts empty, so Claude cannot see older conversations there. If it needs them, copy the old email first with [GYB](https://github.com/GAM-team/got-your-back/wiki).
+The new Gmail starts empty, so Claude cannot see older conversations there. If it needs them, copy the old email first with [GYB](https://github.com/GAM-team/got-your-back/wiki). ⏳ **Until step 3:** GYB needs its own free Google Cloud project. Note its name and account in `MIGRATION.md`.
 
 Do these in one go. All are for the **human**:
 1. In the new Gmail, create the label `Claude-Done`. Open https://script.google.com and check at the top right that it shows the **new** account. Make the script as in step 1, but do not run it and add no timer yet. Copy `CLAUDE_URL` and `CLAUDE_TOKEN` from the **Script properties** of the business script.
-2. In the business Gmail, [forward a copy](https://support.google.com/mail/answer/10957) of all email to the new one. When the first forwarded email arrives, add the label to everything in the new inbox. The business account still answers those.
+2. ⏳ **Until step 3:** in the business Gmail, [forward a copy](https://support.google.com/mail/answer/10957) of all email to the new one. When the first forwarded email arrives, add the label to everything in the new inbox. The business account still answers those.
 3. Delete the timer in the business Gmail. Wait until no email chat is running at https://claude.ai/code. Then disconnect the business Gmail in Claude and connect the new one. Check that Gmail is still on in the task.
-4. In the new Gmail, run `check` once to allow the access, then add the timer.
+4. In the new Gmail, run `check` once to allow the access, then add the timer. ⏳ **Until Receiving is done:** every minute. After that, every 5 minutes.
 
 **Test:** write to a business address from another account. The draft must appear in the new Gmail and come from the business address.
 
@@ -45,7 +45,7 @@ Do the switch in one go at a quiet hour, together with the human. In between, em
 1. Delete the Google `MX` records.
 2. Turn on Email Routing. Cloudflare adds its own `MX` records.
 3. At once, set the **catch-all** rule to send everything to the Worker `mail`. An address without a rule bounces for good.
-4. Keep exactly one SPF record. Add `include:_spf.mx.cloudflare.net` to it and leave everything else in it.
+4. Keep exactly one SPF record. Add `include:_spf.mx.cloudflare.net` to it and leave everything else in it. ⏳ **Until step 3:** the entry `include:_spf.google.com` stays too.
 
 **Test:** from another account, write to every business address. Each email must arrive in the new Gmail, and its chat must start within seconds.
 - If email does not arrive, point the catch-all rule straight at the new Gmail. Then repair the Worker.
@@ -53,7 +53,7 @@ Do the switch in one go at a quiet hour, together with the human. In between, em
 
 When the test works, the **human** sets the timer of the script to every 5 minutes. It is now only the safety net, for a missed ring or a chat that failed.
 
-For the first weeks, the human looks in the spam folder every day and marks good email as **Not spam**. Leave the business account and its forwarding on for 30 days, because some senders use the old route for a while.
+For the first weeks, the human looks in the spam folder every day and marks good email as **Not spam**. ⏳ **Until step 3:** leave the business account and its forwarding on for 30 days, because some senders use the old route for a while.
 
 ## Undo
 

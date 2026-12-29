@@ -12,8 +12,9 @@ Paths start at the root of the repository `claude-code-email`.
 
 ## Human: Claude
 
-1. Connect GitHub at https://claude.ai/code and the business Gmail at https://claude.ai/customize/connectors
-2. Create a task at https://claude.ai/code/routines
+1. Connect GitHub at https://claude.ai/code
+2. ⏳ **Until step 2:** connect the business Gmail at https://claude.ai/customize/connectors. Step 2 connects the new Gmail instead.
+3. Create a task at https://claude.ai/code/routines
    - Repository: `mail-agent`. Model: a mid-size one such as Sonnet.
    - Cloud environment: a new one with **Network access** set to **None**. Gmail still works.
    - Connectors: only **Gmail** and **Claude Code Remote**. The second one lets the chat archive itself.
@@ -24,7 +25,9 @@ Paths start at the root of the repository `claude-code-email`.
 
 ## Human: the business Gmail
 
-1. Pause the old agent, but keep it.
+⏳ **Until step 2:** everything here from item 2 on. Step 2 sets up the same script in the new Gmail and stops this one. What stays is the script itself, with your `ONLY` line, and the values of `CLAUDE_URL` and `CLAUDE_TOKEN`.
+
+1. Pause the old agent. ⏳ **Until step 3:** keep it, so that you can go back.
 2. Create the label `Claude-Done`. Search for `in:inbox newer_than:5d`, select everything, click **Select all conversations that match this search** if Gmail shows it, and add the label. Now Claude starts only with new email.
 3. Open https://script.google.com and check at the top right that it shows the **business** account. Make a new project and paste `gmail/Code.gs`. If the old agent handled only some addresses, set `ONLY` in the second line, such as `{to:hello@example.com to:info@example.com}`.
 4. Next to **Services**, click **+** and add **Gmail API**.
@@ -42,6 +45,6 @@ If no chat starts, look under **Executions** in the script. If a chat stays in t
 
 ## Done
 
-After 7 days without problems, the human switches off the API key and stops the server. Delete neither before step 3.
+After 7 days without problems, the human switches off the API key and stops the server. Delete neither before step 3. Step 2 can start before the 7 days are over.
 
 **Undo:** delete the timer, switch the API key and the server on again if they are off, and start the old agent.

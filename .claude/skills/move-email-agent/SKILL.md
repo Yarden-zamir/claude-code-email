@@ -13,6 +13,10 @@ description: Move an email agent from a server with a Claude API key to Claude C
 
 Each step is useful alone. Steps 1 and 2 can be undone. Step 3 cannot.
 
+## Temporary work
+
+⏳ marks work that a later step replaces or removes, and says which one. Everything without the mark stays. Tell the human before they do marked work, and do not polish it.
+
 ## Rules
 
 - Read only the file of the current step. Do one step at a time. Then show the result and wait for a yes.
