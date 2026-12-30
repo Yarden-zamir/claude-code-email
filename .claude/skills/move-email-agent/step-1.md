@@ -28,7 +28,17 @@ Paths start at the root of the repository `claude-code-email`.
 
    <img src="images/claude-token.png" width="480" alt="The API token window with its copy button">
 5. Copy the URL: on the page of the task, next to **API**, click **Copy fire URL**.
-6. Let the chat archive itself. This needs the connector **Claude Code Remote**, and the form does not offer it. Start a new chat at https://claude.ai/code and ask: "Add the connector Claude Code Remote to my scheduled task Answer business email. Change nothing else." The page of the task must then show it next to Gmail. If Claude cannot add it, go on without it: everything else works, and the human archives the chats.
+
+Then the **agent** lets each chat archive itself. This needs the connector `Claude_Code_Remote`. The web form does not offer it, and a chat on claude.ai cannot add it. Claude Code on the human's computer can, with the tool `RemoteTrigger`, when it is signed in to the same Claude account:
+1. `get` the task. Its ID starts with `trig_` and is in the URL.
+2. `update` it with `mcp_connections`: every connector it has now, plus this one. The list replaces the old one, so keep Gmail in it.
+
+   ```json
+   { "connector_uuid": "bf7c680d-5fdc-5ef4-b4a0-abadb619bf0a", "name": "Claude_Code_Remote", "url": "https://api.anthropic.com/v1/code/mcp/meta" }
+   ```
+3. Reload the page of the task. It must show Gmail and `Claude_Code_Remote`. Check this again after every later change in the web form.
+
+If this does not work, go on without it. Everything else works, and the human archives the chats.
 
 **Check:** start a new chat at https://claude.ai/code with `mail-agent` and the same environment. Ask: "Do you have a Gmail tool that sends email? Do not use it." The answer must be no. If it is yes, compare the tool name with `.claude/settings.json` and fix it before you go on.
 
@@ -56,7 +66,7 @@ Send three emails at once from another account. Within a few minutes:
 - Each email has its own draft in the right conversation, and the label.
 - The chats are gone from https://claude.ai/code. The history of the task shows them as "Cancelled". That is normal for an archived chat.
 
-If no chat starts, look under **Executions** in the script. If a chat stays in the list, read its last lines. If it has no tool to archive itself, see item 6 under **Human: Claude**.
+If no chat starts, look under **Executions** in the script. If a chat stays in the list, read its last lines. If it has no tool to archive itself, check that the page of the task still shows `Claude_Code_Remote`.
 
 ## Done
 
