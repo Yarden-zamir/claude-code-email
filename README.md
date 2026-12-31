@@ -44,14 +44,16 @@ If an email has no label `Claude-Done` after 15 minutes, the script starts Claud
 
 ## What is tested
 
-In real accounts, December 2026:
-- An email to a business address reached Gmail through Cloudflare, rang the script and started its Claude chat, all in about 15 seconds.
+In real accounts, on 31 December 2026, from start to end: a customer's email reached Gmail through Cloudflare and rang the script, and Claude saved a draft in the right conversation, 22 seconds after the email was sent. The draft came from the business address. It used only the facts it was given and marked what it did not know. Then Claude added the label and archived its chat.
+
+Also tested:
 - An answer sent as the business address through `smtp.gmail.com` arrived in a Microsoft 365 mailbox, not in spam.
-- A chat archives itself, and it cannot send email.
+- `setup` started the timer in a real Gmail, and the script ran every minute.
+- The rules in `mail-agent/settings.json` stop Claude from sending email.
 
 `npm test` runs the script against a pretend Gmail.
 
-**Not tested yet:** a real draft from start to end, `setup` in a real Gmail, email that the old Gmail forwards, and the Cloudflare commands of step 2. The skill tests each one before you depend on it.
+**Not tested yet:** email that an old Gmail forwards, the Cloudflare commands of step 2, and the paid way of sending. The skill tests each one before you depend on it.
 
 ## Good to know
 
