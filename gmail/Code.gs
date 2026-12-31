@@ -4,7 +4,16 @@ const LABEL = "Claude-Done"; // Means: nothing more to do. Claude adds it, or th
 const WAIT = [15, 60, 360]; // Minutes to wait for the label after the first, second and third start.
 const MINUTE = 60 * 1000;
 
-// Runs when Cloudflare rings, and on a timer.
+// Run this once by hand. It starts the timer. Running it again changes nothing.
+function setup() {
+  const { CLAUDE_URL, CLAUDE_TOKEN } = PropertiesService.getScriptProperties().getProperties();
+  if (!CLAUDE_URL || !CLAUDE_TOKEN) throw new Error("First add CLAUDE_URL and CLAUDE_TOKEN under Project Settings > Script properties.");
+  for (const timer of ScriptApp.getProjectTriggers()) if (timer.getHandlerFunction() === "check") ScriptApp.deleteTrigger(timer);
+  ScriptApp.newTrigger("check").timeBased().everyMinutes(1).create();
+  check();
+}
+
+// Runs every minute, and when Cloudflare rings. Returns how many emails it handled.
 function check() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return 0;
@@ -16,7 +25,7 @@ function check() {
     const now = Date.now();
     const query = `in:inbox newer_than:4d -from:me -label:${LABEL} ${ONLY}`;
     let tries = 0;
-    let started = 0;
+    let handled = 0;
     for (const { id, threadId } of Gmail.Users.Messages.list("me", { q: query, maxResults: 100 }).messages || []) {
       let [first, starts, last] = before[id] || [now, 0, 0];
       try {
@@ -25,6 +34,7 @@ function check() {
           const next = whatToDo(id, threadId);
           if (next === "nothing") {
             addLabel(id);
+            handled++;
             continue;
           }
           if (next === "start" && (starts >= WAIT.length || now - first > 24 * 60 * MINUTE)) {
@@ -36,7 +46,7 @@ function check() {
           if (next === "start") {
             tries++;
             if (startClaude(id)) {
-              started++;
+              handled++;
               starts++;
               last = now;
             }
@@ -48,7 +58,7 @@ function check() {
       waiting[id] = [first, starts, last];
     }
     if (JSON.stringify(waiting) !== old) store.setProperty("WAITING", JSON.stringify(waiting));
-    return started;
+    return handled;
   } finally {
     lock.releaseLock();
   }

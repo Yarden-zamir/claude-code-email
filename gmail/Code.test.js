@@ -8,13 +8,18 @@ const CODE = readFileSync(new URL("Code.gs", import.meta.url), "utf8");
 const MINUTE = 60_000;
 
 function world() {
-  const w = { now: 1.8e12, box: [], started: [], alerts: [], props: { CLAUDE_URL: "u", CLAUDE_TOKEN: "t" }, claude: 200, tries: 0, calls: 0, locked: false, label: "Claude-Done", labelFails: false, brokenThread: null, mailFails: false, onSleep() {} };
+  const w = { now: 1.8e12, box: [], started: [], alerts: [], props: { CLAUDE_URL: "u", CLAUDE_TOKEN: "t" }, claude: 200, tries: 0, calls: 0, locked: false, label: "Claude-Done", labelFails: false, brokenThread: null, mailFails: false, timers: [], onSleep() {} };
   let n = 0;
   class Clock extends Date { static now() { return w.now; } }
   const open = () => w.box.filter((m) => m.kind === "in" && !m.done && w.now - m.t < 4 * 24 * 60 * MINUTE);
   const context = vm.createContext({
     Date: Clock,
     console: { error() {} },
+    ScriptApp: {
+      getProjectTriggers: () => w.timers.map((t) => ({ ...t, getHandlerFunction: () => t.name, t })),
+      deleteTrigger({ t }) { w.timers.splice(w.timers.indexOf(t), 1); },
+      newTrigger: (name) => ({ timeBased: () => ({ everyMinutes: (minutes) => ({ create() { w.timers.push({ name, minutes }); } }) }) }),
+    },
     LockService: { getScriptLock: () => ({ tryLock: () => !w.locked, releaseLock() {} }) },
     Utilities: { sleep(ms) { w.now += ms; w.onSleep(); } },
     ContentService: { createTextOutput: (text) => text },
@@ -48,6 +53,7 @@ function world() {
   w.mail = (o = {}) => { const id = `19b5c0ffee${String(++n).padStart(6, "0")}`; const m = { id, threadId: `t${n}`, t: ++w.now, kind: "in", headers: {}, ...o }; w.box.push(m); return m; };
   w.minutes = (count) => { for (let i = 0; i < count; i++) { w.now += MINUTE; vm.runInContext("check()", context); } };
   w.bell = () => vm.runInContext("doPost()", context);
+  w.setup = () => vm.runInContext("setup()", context);
   w.waiting = () => JSON.parse(w.props.WAITING ?? "{}");
   return w;
 }
@@ -170,6 +176,23 @@ test("the bell waits for the email, and is harmless without one", () => {
   const w = world(); assert.equal(w.bell(), "ok"); assert.equal(w.started.length, 0);
   let sleeps = 0; w.onSleep = () => { if (++sleeps === 2) w.mail(); };
   assert.equal(w.bell(), "ok"); assert.equal(w.started.length, 1);
+});
+
+test("a ring ends as soon as an email was handled, also a newsletter", () => {
+  const w = world(); let sleeps = 0; w.onSleep = () => { sleeps++; };
+  const m = w.mail({ headers: { "List-Id": "x" } }); w.bell();
+  assert.ok(m.done); assert.equal(sleeps, 0); assert.equal(w.started.length, 0);
+});
+
+test("setup: one timer, also when it runs twice, and it checks at once", () => {
+  const w = world(); w.timers.push({ name: "other", minutes: 9 }); const m = w.mail(); w.setup(); w.setup();
+  assert.deepEqual(w.timers, [{ name: "other", minutes: 9 }, { name: "check", minutes: 1 }]);
+  assert.deepEqual(w.started, [m.id]);
+});
+
+test("setup without the token: it says what is missing and starts no timer", () => {
+  const w = world(); delete w.props.CLAUDE_TOKEN;
+  assert.throws(() => w.setup(), /CLAUDE_TOKEN/); assert.equal(w.timers.length, 0);
 });
 
 test("a label in other letters counts as the same label", () => {

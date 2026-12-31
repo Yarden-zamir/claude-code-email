@@ -1,6 +1,6 @@
 # Step 3. Close the old accounts
 
-Wait until 30 days after the receiving part of step 2. **Nothing here can be undone.** The human does every deletion.
+Wait until 30 days after step 2. **Nothing here can be undone.** The human does every deletion.
 
 ## Save first
 
@@ -13,10 +13,8 @@ Show the human a list of what is saved and what is not. Go on only after a yes.
 
 ## Then close, in this order
 
-This also removes what is left of the work marked ⏳.
-
-1. **Human:** delete the Google Cloud projects, with the old agent in them, and close the billing account. If GYB was used, delete its project too. It can belong to another Google account.
-2. **Human:** cancel Google Workspace. Read [what each choice does to the data](https://knowledge.workspace.google.com/admin/billing/cancel-google-workspace) first. The forwarding and the old script stop with it.
+1. **Human:** delete the Google Cloud projects, with the old agent in them, and close the billing account.
+2. **Human:** cancel Google Workspace. Read [what each choice does to the data](https://knowledge.workspace.google.com/admin/billing/cancel-google-workspace) first. The forwarding stops with it.
 3. Leave the SPF record as it is. Only if sending goes through Cloudflare, remove `include:_spf.google.com` from it.
 4. **Human:** delete the Claude API key and turn off automatic top-up.
 
