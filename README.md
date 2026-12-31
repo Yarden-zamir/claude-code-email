@@ -53,7 +53,7 @@ Also tested:
 
 `npm test` runs the script against a pretend Gmail.
 
-**Not tested yet:** email that an old Gmail forwards, the Cloudflare commands of step 2, and the paid way of sending. The skill tests each one before you depend on it.
+**Not tested yet:** a draft with the facts from the private repository (in the test they were in the prompt), email that an old Gmail forwards, the Cloudflare commands of step 2, and the paid way of sending. The skill tests each one before you depend on it.
 
 ## Good to know
 
